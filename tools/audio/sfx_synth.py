@@ -117,14 +117,17 @@ def write(name, x):
 
 
 def shot(rng):
-    n = int(RATE * 0.7)
+    """Выстрел в крытом тире (Р-13): хлопок, бас, механика и отражения зала с хвостом 1,4 с."""
+    n = int(RATE * 1.4)
     crack = [a * b for a, b in zip(highpass(noise(rng, n), 1800), env_exp(n, 0.006, 0.0002))]
-    blast = [a * b for a, b in zip(lowpass(noise(rng, n), 2500), env_exp(n, 0.035, 0.0005))]
-    body = thump(160, 55, 0.09, 0.7, 1.0)
-    tail = [a * b for a, b in zip(lowpass(noise(rng, n), 700), env_exp(n, 0.22, 0.01))]
+    blast = [a * b for a, b in zip(lowpass(noise(rng, n), 2500), env_exp(n, 0.045, 0.0005))]
+    body = thump(170, 45, 0.11, 0.9, 1.0)
+    tail = [a * b for a, b in zip(lowpass(noise(rng, n), 900), env_exp(n, 0.35, 0.015))]
     mech = metal_click(rng, [(2900, 1.0), (5300, 0.6)], tau=0.01, gain=0.25, length=0.1)
-    return mix((0, scale(crack, 1.2)), (0, scale(blast, 1.0)), (0, scale(body, 0.9)), (0.004, scale(tail, 0.45)),
-               (0.035, mech), length=n)
+    dry = mix((0, scale(crack, 1.2)), (0, scale(blast, 1.2)), (0, scale(body, 1.1)), (0.035, mech), length=n)
+    room = lowpass(dry, 3200)
+    echoes = [(d, scale(room, g)) for d, g in ((0.031, 0.42), (0.067, 0.33), (0.112, 0.26), (0.18, 0.2), (0.27, 0.13), (0.39, 0.08))]
+    return fade_out(mix((0, dry), (0.004, scale(tail, 0.4)), *echoes, length=n), 0.3)
 
 
 def slide_back(rng):
@@ -185,6 +188,14 @@ def round_insert(rng):
     return mix((0, metal_click(rng, [(2700, 1.0), (4600, 0.5)], tau=0.008, gain=1.0)), (0.004, spring), length=int(RATE * 0.1))
 
 
+def page_flip(rng):
+    """Страница мануала O-48 (Р-13): шорох бумаги."""
+    n = int(RATE * 0.35)
+    rustle = lowpass(highpass(noise(rng, n), 900), 7000)
+    e = [min(1.0, i / (RATE * 0.04)) * (1.0 if i < RATE * 0.12 else max(0.0, 1 - (i - RATE * 0.12) / (RATE * 0.23))) for i in range(n)]
+    return [0.5 * a * b for a, b in zip(rustle, e)]
+
+
 SOUNDS = {
     'Pistol_Shot': shot,
     'Pistol_SlideBack': slide_back,
@@ -195,6 +206,7 @@ SOUNDS = {
     'Pistol_Safety': safety,
     'Casing_Concrete': casing_concrete,
     'Round_Insert': round_insert,
+    'Manual_PageFlip': page_flip,
 }
 
 if __name__ == '__main__':
