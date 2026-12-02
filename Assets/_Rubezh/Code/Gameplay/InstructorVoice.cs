@@ -63,7 +63,7 @@ namespace Rubezh.Gameplay
                 runner.PhaseChanged += OnPhaseChanged;
                 runner.Restarted += OnRestarted;
             }
-            if (hints != null) hints.HintShown += OnHintShown;
+            if (hints != null) hints.HintVoiced += OnHintVoiced;
         }
 
         private void OnDisable()
@@ -73,7 +73,7 @@ namespace Rubezh.Gameplay
                 runner.PhaseChanged -= OnPhaseChanged;
                 runner.Restarted -= OnRestarted;
             }
-            if (hints != null) hints.HintShown -= OnHintShown;
+            if (hints != null) hints.HintVoiced -= OnHintVoiced;
         }
 
         // Первую команду — не в кадре загрузки сцены: первые кадры идут секундами реального времени,
@@ -98,7 +98,7 @@ namespace Rubezh.Gameplay
             if (runner != null) Command(runner.Phase);
         }
 
-        private void OnHintShown(string target, string phrase)
+        private void OnHintVoiced()
         {
             var id = hints != null ? hints.CurrentHintId : null;
             if (!Has(id)) return;

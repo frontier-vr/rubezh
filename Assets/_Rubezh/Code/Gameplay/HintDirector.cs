@@ -24,10 +24,15 @@ namespace Rubezh.Gameplay
         private bool _jammed;
         private double _jammedAt;
         private int _shots;
+        private double _shownAt;
+        private bool _voiced;
 
         // Ключ объекта (docs/hints.md §3) и готовая фраза с кнопками по руке.
         public event Action<string, string> HintShown;
         public event Action HintCleared;
+        // Та же подсказка висит hintVoiceSeconds: пора сказать её голосом (VP-14). Плашка и выноска
+        // появляются раньше, голос — только если человек правда завис, иначе инструктор говорит без умолку.
+        public event Action HintVoiced;
 
         public string CurrentTarget { get; private set; }
         public string CurrentPhrase { get; private set; }
@@ -149,6 +154,11 @@ namespace Rubezh.Gameplay
                 JammedAt = _jammedAt
             };
             _engine.Tick(Now, context);
+            if (CurrentHintId != null && !_voiced && Now - _shownAt >= (rules != null ? rules.hintVoiceSeconds : 4f))
+            {
+                _voiced = true;
+                HintVoiced?.Invoke();
+            }
         }
 
         private void OnShown(string target, string hintId)
@@ -157,6 +167,8 @@ namespace Rubezh.Gameplay
             CurrentTarget = target;
             CurrentHintId = hintId;
             CurrentPhrase = _script != null ? _script.Hint(hintId, hand) : hintId;
+            _shownAt = Now;
+            _voiced = false;
             HintShown?.Invoke(CurrentTarget, CurrentPhrase);
         }
 
