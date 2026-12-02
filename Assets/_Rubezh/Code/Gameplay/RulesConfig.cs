@@ -22,7 +22,9 @@ namespace Rubezh.Gameplay
         [Tooltip("Вне рубежа (у шкафа и стола): занос ствола короче этого прощается, с")]
         [Min(0f)] public float sectorGraceSeconds = 1.5f;
         [Tooltip("Выход из сектора короче этого — дрожание руки на границе, не нарушение, с")]
-        [Min(0f)] public float sectorJitterSeconds = 0.1f;
+        [Min(0f)] public float sectorJitterSeconds = 0.6f;
+        [Tooltip("Допуск луча сектора для замечания: ствол в секторе, если в него попадает хоть один луч конуса такого полуугла. Выстрел судится строго, градусы")]
+        [Range(0f, 15f)] public float sectorToleranceDegrees = 5f;
 
         [Header("Палец на спуске (NG-05, VP-06)")]
         [Tooltip("Запасной порог касания, если у контроллера нет ёмкостного датчика: нажатие сильнее — палец на спуске. Ниже порога выстрела")]
@@ -83,11 +85,13 @@ namespace Rubezh.Gameplay
 
         [Header("Подсказки (VP-12)")]
         [Tooltip("Подсказка включается после стольких секунд без действий пользователя, с")]
-        [Min(0f)] public float hintIdleSeconds = 5f;
+        [Min(0f)] public float hintIdleSeconds = 1f;
+        [Tooltip("Подсказка висит столько и всё ещё не выполнена — инструктор говорит её голосом, с")]
+        [Min(0f)] public float hintVoiceSeconds = 4f;
 
         [Header("Выноски у контроллера (NG-32)")]
         [Tooltip("Сколько держится замечание о мелком нарушении, с")]
-        [Min(0.5f)] public float calloutRemarkSeconds = 3f;
+        [Min(0.5f)] public float calloutRemarkSeconds = 2f;
         [Tooltip("Выноска онбординга снимается действием или через столько секунд")]
         [Min(0.5f)] public float calloutOnboardingSeconds = 8f;
 
