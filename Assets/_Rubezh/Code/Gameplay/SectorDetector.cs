@@ -8,6 +8,8 @@ namespace Rubezh.Gameplay
     // плоскость пулеулавливателя и пол коридора, docs/layout.md §5) или мишень, а не щиты,
     // потолок, стены и пол зала (слой Environment). Вне рубежа (не на A3, #164) безопасно и «вниз»:
     // ствол опущен ниже горизонта больше чем на RulesConfig.safeDownDegrees.
+    // Для замечания луч с допуском: ещё четыре луча по конусу sectorToleranceDegrees, достаточно попасть
+    // одним — рука у края мишени не даёт ложного заноса. Выстрел (CheckNow) судится строго по оси.
     public sealed class SectorDetector : MonoBehaviour
     {
         [SerializeField] private ExerciseRunner runner;
@@ -62,7 +64,7 @@ namespace Rubezh.Gameplay
 
             bool held = _held.IsHeld;
             bool onLine = anchors == null || anchors.Current == Anchor.A3;
-            InSector = !held || Cast(out _) || (!onLine && PointsDown);
+            InSector = !held || CastTolerant() || (!onLine && PointsDown);
             _rule.Tick(held, InSector, onLine);
         }
 
@@ -91,12 +93,25 @@ namespace Rubezh.Gameplay
             return true;
         }
 
-        private bool Cast(out RaycastHit hit)
+        private bool Cast(out RaycastHit hit) => Cast(muzzle.forward, out hit);
+
+        private bool Cast(Vector3 direction, out RaycastHit hit)
         {
             int mask = sectorLayers | blockerLayers;
-            if (!Physics.Raycast(muzzle.position, muzzle.forward, out hit, maxDistance, mask, QueryTriggerInteraction.Collide))
+            if (!Physics.Raycast(muzzle.position, direction, out hit, maxDistance, mask, QueryTriggerInteraction.Collide))
                 return false;
             return (sectorLayers.value & (1 << hit.collider.gameObject.layer)) != 0;
+        }
+
+        private bool CastTolerant()
+        {
+            if (Cast(out _)) return true;
+            float angle = rules != null ? rules.sectorToleranceDegrees : 0f;
+            if (angle <= 0f) return false;
+            var axes = new[] { muzzle.up, -muzzle.up, muzzle.right, -muzzle.right };
+            foreach (var axis in axes)
+                if (Cast(Quaternion.AngleAxis(angle, Vector3.Cross(muzzle.forward, axis)) * muzzle.forward, out _)) return true;
+            return false;
         }
 
         private void OnDrawGizmosSelected()

@@ -35,6 +35,8 @@ CC-BY (или лицензии, разрешающие такое использ
 | мудборд: табличка безопасности на перфорированном металле (`docs/moodboard/wc_06.jpg`) | NIOSH | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Warning_sign_posted_indoor_firing_range_to_prevent_Lead_exposure.jpg) | Public domain | `docs/moodboard/` |
 | атлас оружия и снаряжения 1024 (`Weapon_Atlas.png`) | команда «Рубеж» (Маша) — генерация по палитре, без чужих изображений | `tools/art/palette_atlas.py` | CC0 | `Assets/_Rubezh/Art/Atlas/` |
 | атлас окружения 2048 и карта эмиссии (`Env_Atlas*.png`) | команда «Рубеж» (Юля) — генерация по палитре, без чужих изображений | `tools/art/palette_atlas.py` | CC0 | `Assets/_Rubezh/Art/Atlas/` |
+| страницы мануала (`Page_NN.png`) | команда «Рубеж» (Никита) — вёрстка HTML, кадры сцены и рендеры команды | `tools/manual/build_manual.py` | CC0 | `Assets/_Rubezh/Art/Manual/` |
+| книжка и пюпитр мануала (`ManualBook.fbx`, `ManualLectern.fbx`) | команда «Рубеж» (Никита) — Blender-скрипт | `tools/blender/manual_book.py` | CC0 | `Assets/_Rubezh/Art/Manual/` |
 
 ## Звуки
 
@@ -48,6 +50,7 @@ CC-BY (или лицензии, разрешающие такое использ
 | сухой щелчок при осечке (`Pistol_DryFire.wav`) | команда «Рубеж» (Маша) — синтез, без чужих записей | `tools/audio/sfx_synth.py` | CC0 | `Assets/_Rubezh/Audio/SFX/` |
 | щелчок предохранителя (`Pistol_Safety.wav`) | команда «Рубеж» (Маша) — синтез, без чужих записей | `tools/audio/sfx_synth.py` | CC0 | `Assets/_Rubezh/Audio/SFX/` |
 | падение гильзы на бетон (`Casing_Concrete.wav`) | команда «Рубеж» (Маша) — синтез, без чужих записей | `tools/audio/sfx_synth.py` | CC0 | `Assets/_Rubezh/Audio/SFX/` |
+| шорох страницы мануала (`Manual_PageFlip.wav`) | команда «Рубеж» (Никита) — синтез, без чужих записей | `tools/audio/sfx_synth.py` | CC0 | `Assets/_Rubezh/Audio/SFX/` |
 | щелчок патрона в магазине (`Round_Insert.wav`) | команда «Рубеж» (Маша) — синтез, без чужих записей | `tools/audio/sfx_synth.py` | CC0 | `Assets/_Rubezh/Audio/SFX/` |
 | голос инструктора: 13 команд (`cmd_*.wav`), 25 подсказок (`hint_*.wav`), 5 причин грубых нарушений (`fail_*.wav`) | синтез речи Silero TTS, модель `v5_ru`, диктор `xenia` — Silero Team | [github.com/snakers4/silero-models](https://github.com/snakers4/silero-models), генерация — `tools/audio/voice_silero.py` из `script.ru.json` | CC BY-NC-SA 4.0: только некоммерческое использование, с указанием авторов модели; проект учебный. Перед коммерческим релизом заменить живой записью (те же имена файлов) | `Assets/_Rubezh/Audio/Voice/` |
 | фон тира — гул вентиляции и сети, петля 20 с (`Range_RoomTone.wav`) | команда «Рубеж» (Юля) — синтез, без чужих записей | `tools/audio/ambience_synth.py` | CC0 | `Assets/_Rubezh/Audio/Ambience/` |

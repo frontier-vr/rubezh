@@ -29,6 +29,7 @@ namespace Rubezh.Tests.PlayMode
             _runner = _root.AddComponent<ExerciseRunner>();
             _rules = ScriptableObject.CreateInstance<RulesConfig>();
             _rules.hintIdleSeconds = 0.1f;
+            _rules.hintVoiceSeconds = 0.1f;
             _script = new InstructorScript(File.ReadAllText("Assets/_Rubezh/Data/Hints/script.ru.json"));
             var list = new List<AudioClip>();
 #if UNITY_EDITOR

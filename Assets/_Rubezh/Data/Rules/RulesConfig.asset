@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Rubezh.Gameplay::Rubezh.Gameplay.RulesConfig
   seriesRounds: 5
   sectorGraceSeconds: 1.5
-  sectorJitterSeconds: 0.1
+  sectorJitterSeconds: 0.6
+  sectorToleranceDegrees: 5
   touchThreshold: 0.05
   triggerTouchMinSeconds: 0.15
   muzzleLookSeconds: 0.2
@@ -56,8 +57,9 @@ MonoBehaviour:
     points: 5
   - violation: 12
     points: 10
-  hintIdleSeconds: 5
-  calloutRemarkSeconds: 3
+  hintIdleSeconds: 1
+  hintVoiceSeconds: 4
+  calloutRemarkSeconds: 2
   calloutOnboardingSeconds: 8
   highlightPulseHz: 1.2
   highlightMinBrightness: 0.45

@@ -83,6 +83,22 @@ namespace Rubezh.Tests.PlayMode
 
         private void Aim(float yaw, float pitch = 0f) => _pistol.rotation = Quaternion.Euler(pitch, yaw, 0f);
 
+        [UnityTest]
+        public IEnumerator NearEdge_ToleranceKeepsInSector_ShotStillStrict()
+        {
+            var rules = ScriptableObject.CreateInstance<RulesConfig>();
+            rules.sectorToleranceDegrees = 5f;
+            _detector.SetAnchors(null, rules);
+            Aim(10f);
+            yield return null;
+            Assert.IsTrue(_detector.InSector, "рука у края мишени — не занос (Р-13)");
+            Assert.IsFalse(_detector.CheckNow(), "выстрел судится строго по оси ствола");
+            Aim(25f);
+            yield return null;
+            Assert.IsFalse(_detector.InSector, "явно в щит — вне сектора");
+            Object.Destroy(rules);
+        }
+
         private static IEnumerator Wait(float seconds)
         {
             float end = Time.time + seconds;
