@@ -89,30 +89,29 @@ namespace Rubezh.Tests.PlayMode
         }
 
         [Test]
-        public void StationBoards_HangOverEveryStation_AboveEyeLevel()
+        public void Hints_AreAtObjects_NotOnBoardsUnderCeiling()
         {
-            var boards = Object.FindObjectsByType<StationBoard>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            Assert.AreEqual(4, boards.Length, "табло над шкафом, полкой СИЗ, столом и рубежом");
-            foreach (var station in new[] { Station.Cabinet, Station.PpeShelf, Station.PrepTable, Station.LineStand })
+            var tips = Object.FindObjectsByType<ObjectTooltip>(FindObjectsSortMode.None);
+            Assert.AreEqual(1, tips.Length, "одна плашка у подсвеченного предмета (Р-13)");
+            foreach (var t in Object.FindObjectsByType<TMPro.TMP_Text>(FindObjectsSortMode.None))
             {
-                int count = 0;
-                foreach (var b in boards) if (b.Station == station) count++;
-                Assert.AreEqual(1, count, station + ": одно табло");
-            }
-            foreach (var b in boards)
-            {
-                Assert.IsTrue(b.isActiveAndEnabled, b.name);
-                Assert.Greater(b.transform.position.y, 1.8f, b.name + ": выше уровня глаз — читается, подняв голову");
-                Assert.Less(b.transform.position.y, 2.6f, b.name + ": под потолком 3 м с запасом");
-                Assert.IsNotEmpty(b.Title, b.name + ": текст шага показан со старта");
+                if (t.GetComponentInParent<Canvas>() != null || t.transform.position.y < 2.2f) continue;
+                Assert.Fail(t.name + ": текст под потолком — задирать голову (Р-13)");
             }
         }
 
         [Test]
-        public void StationBoards_AtStart_OnlyCabinetIsHere()
+        public void Manual_LiesOnLectern_NearStart_AllPages()
         {
-            foreach (var b in Object.FindObjectsByType<StationBoard>(FindObjectsSortMode.None))
-                Assert.AreEqual(b.Station == Station.Cabinet, b.IsHere, b.name);
+            var books = Object.FindObjectsByType<ManualBook>(FindObjectsSortMode.None);
+            Assert.AreEqual(1, books.Length, "мануал O-48");
+            var book = books[0];
+            Assert.AreEqual(7, book.SpreadCount, "14 страниц — 7 разворотов");
+            Assert.IsNotNull(book.Left);
+            Assert.IsNotNull(book.Right);
+            var a1 = new Vector3(-2.4f, 0f, 1.7f);
+            Assert.Less(Vector3.Distance(new Vector3(book.transform.position.x, 0, book.transform.position.z), a1), 1.2f, "у старта A1");
+            Assert.That(book.transform.position.y, Is.InRange(0.9f, 1.3f), "на высоте стола");
         }
 
         [Test]
