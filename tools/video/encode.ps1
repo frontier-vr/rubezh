@@ -8,6 +8,8 @@ param(
     [string]$Out = "Builds/rubezh-gameplay.mp4",
     [string]$Ffmpeg = "ffmpeg"
 )
-& $Ffmpeg -y -loglevel error -framerate 30 -i (Join-Path $Frames "frame_%05d.png") `
+$audio = Join-Path $Frames "audio.wav"
+$audioArgs = if (Test-Path $audio) { @("-i", $audio, "-c:a", "aac", "-b:a", "192k", "-shortest") } else { @() }
+& $Ffmpeg -y -loglevel error -framerate 30 -i (Join-Path $Frames "frame_%05d.png") @audioArgs `
     -c:v libx264 -pix_fmt yuv420p -crf 20 -preset slow -movflags +faststart $Out
 Write-Host "готово: $Out"

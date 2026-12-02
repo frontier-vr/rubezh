@@ -172,7 +172,7 @@ namespace Rubezh.Tests.PlayMode
             float t = 0;
             while (_runner.Phase != phase && t < seconds) { t += Time.deltaTime; yield return null; }
             Assert.AreEqual(phase, _runner.Phase, "ждали фазу " + phase + "; " + Report());
-            if (_video != null) yield return new WaitForSeconds(1.5f);   // в ролике видно табло и шкалу
+            if (_video != null) yield return new WaitForSeconds(2.5f);   // в ролике видно плашку подсказки и шкалу
         }
 
         private string Report() =>
@@ -234,6 +234,18 @@ namespace Rubezh.Tests.PlayMode
             var pistol = _weapon.GetComponent<XRGrabInteractable>();
             var magazine = Object.FindFirstObjectByType<MagazineItem>();
             var magGrab = magazine.Grab;
+
+            // 0. В ролике: мануал на пюпитре у A1 — пролистать все развороты (Р-13).
+            if (_video != null)
+            {
+                var book = Object.FindFirstObjectByType<ManualBook>();
+                _video.Focus(book.transform, 0.45f);
+                yield return new WaitForSeconds(2f);
+                for (int i = 1; i < book.SpreadCount; i++) { book.Next(false); yield return new WaitForSeconds(2.2f); }
+                book.Next(true);
+                _video.Focus(null);
+                yield return new WaitForSeconds(1.5f);
+            }
 
             // 1. Получение — взять пистолет из шкафа.
             Assert.AreEqual(Phase.Receive, _runner.Phase);
