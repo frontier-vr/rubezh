@@ -31,6 +31,14 @@ ENV_CELLS = [
     ('ENV_Graphite', '#1D2228', 'paint'),
     ('ENV_LampDiffuser', '#F2F0EA', 'flat'),
 ]
+# Большие плоскости комнаты — не в атласе, а своей бесшовной текстурой с повтором (tools/blender/atlas.py,
+# tiled): (материал, цвет, фактура, метров на повтор). 1024 на 2 м — 512 пикселей на метр.
+ENV_TILES = [
+    ('ENV_ConcreteWall', '#8E8D88', 'concrete', 2.0),
+    ('ENV_ConcreteFloor', '#66675F', 'concrete', 2.0),
+    ('ENV_Plaster', '#C9C7C0', 'plaster', 2.0),
+]
+TILE_SIZE = 1024
 # MM-13: оружие и снаряжение, 1024. Мишенный лист и вспышка — свои материалы (печать и эмиссия).
 WEAPON_CELLS = [
     ('MM_Pistol_Polymer', '#1E2124', 'paint'),
@@ -108,6 +116,70 @@ def atlas(cells, size, seed):
     return rows
 
 
+def periodic_noise(size, period, rng):
+    """Плавный шум со значениями −1..1, бесшовный: решётка period × period замкнута по краям."""
+    lat = [[rng.uniform(-1, 1) for _ in range(period)] for _ in range(period)]
+    step = size / period
+    out = []
+    for y in range(size):
+        fy = y / step
+        y0 = int(fy)
+        ty = fy - y0
+        ty = ty * ty * (3 - 2 * ty)
+        r0, r1 = lat[y0 % period], lat[(y0 + 1) % period]
+        row = []
+        for x in range(size):
+            fx = x / step
+            x0 = int(fx)
+            tx = fx - x0
+            tx = tx * tx * (3 - 2 * tx)
+            a = r0[x0 % period] + (r0[(x0 + 1) % period] - r0[x0 % period]) * tx
+            b = r1[x0 % period] + (r1[(x0 + 1) % period] - r1[x0 % period]) * tx
+            row.append(a + (b - a) * ty)
+        out.append(row)
+    return out
+
+
+TILE_OCTAVES = {
+    'concrete': [(4, 0.05), (16, 0.035), (64, 0.025), (256, 0.02)],
+    'plaster': [(4, 0.02), (32, 0.012), (256, 0.012)],
+}
+TILE_GRAIN = {'concrete': 0.05, 'plaster': 0.025}
+TILE_PORES = {'concrete': 0.0025, 'plaster': 0.0}
+
+
+def tile(color, kind, size, seed):
+    """Бесшовная фактура: октавы периодического шума, зерно в каждом пикселе, редкие тёмные поры."""
+    rng = random.Random(seed)
+    base = rgb(color)
+    k = [[1.0] * size for _ in range(size)]
+    for period, amp in TILE_OCTAVES[kind]:
+        layer = periodic_noise(size, period, rng)
+        for y in range(size):
+            ky, ly = k[y], layer[y]
+            for x in range(size):
+                ky[x] += ly[x] * amp
+    grain = TILE_GRAIN[kind]
+    for y in range(size):
+        ky = k[y]
+        for x in range(size):
+            ky[x] += rng.uniform(-grain, grain)
+    for _ in range(int(size * size * TILE_PORES[kind] / 9)):
+        cx, cy, r = rng.randrange(size), rng.randrange(size), rng.choice((1, 1, 1, 2))
+        depth = rng.uniform(0.12, 0.3)
+        for dy in range(-r, r + 1):
+            for dx in range(-r, r + 1):
+                if dx * dx + dy * dy <= r * r:
+                    k[(cy + dy) % size][(cx + dx) % size] -= depth
+    rows = []
+    for y in range(size):
+        row = bytearray(size * 3)
+        for x in range(size):
+            row[x * 3:x * 3 + 3] = bytes(max(0, min(255, int(c * k[y][x]))) for c in base)
+        rows.append(row)
+    return rows
+
+
 def emission(cells, size, lit):
     n = size // GRID
     rows = [bytearray(size * 3) for _ in range(size)]
@@ -124,6 +196,8 @@ def main():
     write_png(os.path.join(ROOT, 'Env_Atlas.png'), 2048, 2048, atlas(ENV_CELLS, 2048, 12))
     write_png(os.path.join(ROOT, 'Env_Atlas_Emission.png'), 256, 256, emission(ENV_CELLS, 256, {'ENV_LampDiffuser'}))
     write_png(os.path.join(ROOT, 'Weapon_Atlas.png'), 1024, 1024, atlas(WEAPON_CELLS, 1024, 13))
+    for i, (name, color, kind, _) in enumerate(ENV_TILES):
+        write_png(os.path.join(ROOT, name + '.png'), TILE_SIZE, TILE_SIZE, tile(color, kind, TILE_SIZE, 20 + i))
     print('ok')
 
 

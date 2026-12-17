@@ -48,7 +48,16 @@
 цвет. Светильники светятся картой эмиссии `Env_Atlas_Emission.png` (256, белая только ячейка
 рассеивателя) — тот же материал, Baked Emissive для запекания `NG-17`.
 
-Импорт атласа: sRGB, мипмапы, Clamp, на Android ASTC 6 × 6. UV2 — Generate Lightmap UVs в импорте FBX.
+Импорт атласа: sRGB, мипмапы, Clamp, на Android ASTC 4 × 4. UV2 — Generate Lightmap UVs в импорте FBX.
+
+**Стены, пол и потолок — не в атласе.** В ячейке 512 пикселей грань целиком: стена 14 м получала ~35
+пикселей на метр и мылилась в шлеме. Материалы `ENV_ConcreteWall`, `ENV_ConcreteFloor`, `ENV_Plaster`
+(`Art/Atlas/*.mat`, Simple Lit) — бесшовные текстуры 1024 с повтором раз в 2 м (512 пикселей на метр):
+октавы периодического шума, зерно, поры у бетона. Генерирует их тот же `palette_atlas.py` (`ENV_TILES`),
+UV — мировые метры / повтор (`atlasize(..., tiled=ENV_TILED)`). У `Walls` и `Ceiling` два слота
+(атлас для мелких деталей того же меша и плитка), у `Floor` — один. Импорт: Repeat, Trilinear, Aniso 8.
+Пересборка окружения на любой машине: `RUBEZH_ROOT=$PWD blender -b --python tools/blender/env_final.py`
+(пишет все 8 FBX и `Source~/Environment.blend`).
 Таблички и разметка `YG-11` (`Env_Signage`) — свои Unlit-материалы.
 
 ![Зал от входа](img/yg-10-overview.png)
