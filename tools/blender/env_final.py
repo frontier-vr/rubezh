@@ -12,18 +12,21 @@ UV0 — в ячейке атласа-палитры своего материа�
 один материал ENV_Atlas и одна текстура 2048; второй UV для lightmap — Generate Lightmap UVs в
 импорте Unity. Прозрачности нет; рассеиватель светильника светится картой эмиссии атласа.
 
-Запуск: exec(open(r"B:\\Project-1\\tools\\blender\\env_final.py", encoding="utf-8").read())
+Запуск: exec(open(r"B:\\Project-1\\tools\\blender\\env_final.py", encoding="utf-8").read());
+корень репозитория не B:\\Project-1 — задать RUBEZH_ROOT (blender -b --python tools/blender/env_final.py).
 """
 import math
+import os
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-exec(open(r"B:\Project-1\tools\blender\rubezh_fbx.py", encoding="utf-8").read())
-exec(open(r"B:\Project-1\tools\blender\atlas.py", encoding="utf-8").read())
+ROOT = os.environ.get("RUBEZH_ROOT", r"B:\Project-1")
+exec(open(os.path.join(ROOT, "tools", "blender", "rubezh_fbx.py"), encoding="utf-8").read())
+exec(open(os.path.join(ROOT, "tools", "blender", "atlas.py"), encoding="utf-8").read())
 
-SRC = r"B:\Project-1\Assets\_Rubezh\Art\Source~\Environment.blend"
-OUT = r"B:\Project-1\Assets\_Rubezh\Art\Environment"
+SRC = os.path.join(ROOT, "Assets", "_Rubezh", "Art", "Source~", "Environment.blend")
+OUT = os.path.join(ROOT, "Assets", "_Rubezh", "Art", "Environment")
 
 # Палитра docs/palette.md: имя материала = имя .mat в Unity (Art/Environment/Materials, Signage)
 MATS = {
@@ -469,13 +472,14 @@ def build():
     for f in makers.values():
         f()
     # YG-12: все модели — на один атлас-палитру 2048 (Art/Atlas/Env_Atlas.png), материал ENV_Atlas
-    missing = atlasize([o for o in bpy.data.objects if o.type == 'MESH'], ENV_CELLS, "ENV_Atlas")
+    missing = atlasize([o for o in bpy.data.objects if o.type == 'MESH'], ENV_CELLS, "ENV_Atlas",
+                       tiled=ENV_TILED)
     assert not missing, missing
     bpy.context.view_layer.update()
     bpy.ops.wm.save_as_mainfile(filepath=SRC)
     report = {}
     for name in makers:
-        tris = export_collection(name, OUT + "\\Env_" + name + ".fbx")
+        tris = export_collection(name, os.path.join(OUT, "Env_" + name + ".fbx"))
         report[name] = (tris, BUDGET[name])
     return report
 

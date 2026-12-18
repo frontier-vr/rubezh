@@ -100,3 +100,12 @@ OpenXR: Meta — обе дороги нам закрыты.
 
 ![Оттенок очков: без очков и в очках](../img/ng-30-tint.png)
 
+
+## Настройки качества (максимум)
+
+- URP (`Settings/URP_Asset.asset`): MSAA 4×, Render Scale 1,3 — в XR это масштаб текстуры глаза.
+  Если на Quest 2 кадр не держит 72 Гц, первым снижать Render Scale до 1,0.
+- Quality: на Android по умолчанию Ultra; анизотропия Forced On и полный мип (limit 0) на всех уровнях.
+- Текстуры `Assets/_Rubezh`: максимальный размер не меньше исходника, Trilinear, Aniso 8, на Android
+  ASTC 4 × 4 с качеством 100. Lightmap — без Android-override (HDR).
+- Запекание (`Main_Lighting.lighting`): 40 текселей на метр, lightmap до 2048, сэмплы 64 / 512.

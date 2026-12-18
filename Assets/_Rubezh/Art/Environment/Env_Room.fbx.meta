@@ -1,7 +1,7 @@
 fileFormatVersion: 2
 guid: 660df85be7da281408e95fdea96d95c1
 ModelImporter:
-  serializedVersion: 24200
+  serializedVersion: 24300
   internalIDToNameTable: []
   externalObjects:
   - first:
@@ -9,11 +9,27 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: ENV_Atlas
     second: {fileID: 2100000, guid: 51bd4996d2ea35e47a9442baa7b062dc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ENV_ConcreteFloor
+    second: {fileID: 2100000, guid: ef0291b6cb67c44e9ab9d66bee5340e5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ENV_ConcreteWall
+    second: {fileID: 2100000, guid: c68f0eb07404f47c884ebbfe36900010, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ENV_Plaster
+    second: {fileID: 2100000, guid: e6b4714ac0d744a1cb094564e98e1360, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
     materialSearch: 1
     materialLocation: 1
+    searchTexturesGlobally: 1
   animations:
     legacyGenerateAnimations: 4
     bakeSimulation: 0

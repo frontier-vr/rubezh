@@ -8,15 +8,18 @@
     exec(open(r"B:\\Project-1\\tools\\blender\\atlas.py", encoding="utf-8").read())
     atlasize(objects, ENV_CELLS, "ENV_Atlas")
 """
+import os
+
 import bmesh
 import bpy
 
-_PALETTE = r"B:\Project-1\tools\art\palette_atlas.py"
+_PALETTE = os.path.join(os.environ.get("RUBEZH_ROOT", r"B:\Project-1"), "tools", "art", "palette_atlas.py")
 _pal = {"__file__": _PALETTE}
 exec(open(_PALETTE, encoding="utf-8").read().split("def rgb")[0], _pal)
 ENV_CELLS = [c[0] for c in _pal["ENV_CELLS"]]
 WEAPON_CELLS = [c[0] for c in _pal["WEAPON_CELLS"]]
 GRID = _pal["GRID"]
+ENV_TILED = {name: meters for name, _, _, meters in _pal["ENV_TILES"]}
 
 
 def cell_rect(index, pad=0.04):
@@ -34,9 +37,13 @@ def atlas_material(name):
     return m
 
 
-def atlasize(objects, cells, material_name, pad=0.04, keep=()):
+def atlasize(objects, cells, material_name, pad=0.04, keep=(), tiled=None):
     """Все грани objects — в ячейки атласа по имени их материала; один материал material_name.
-    Материалы из keep (свои текстуры: мишенный лист, вспышка) остаются отдельными слотами, их UV не трогаем."""
+    Материалы из keep (свои текстуры: мишенный лист, вспышка) остаются отдельными слотами, их UV не трогаем.
+    Материалы из tiled (имя → метров на повтор текстуры) тоже остаются слотами, UV — мировые метры / повтор:
+    большие плоскости (стены, пол, потолок) в ячейке 512 пикселей мылятся."""
+    tiled = tiled or {}
+    keep = tuple(keep) + tuple(tiled)
     mat = atlas_material(material_name)
     missing = set()
     done = set()
@@ -56,6 +63,13 @@ def atlasize(objects, cells, material_name, pad=0.04, keep=()):
         first = 1 if uses_atlas else 0
         for f in bm.faces:
             name = names[f.material_index] if f.material_index < len(names) else ''
+            if name in tiled:
+                n = f.normal
+                ax = max(range(3), key=lambda k: abs(n[k]))
+                a, b = [(1, 2), (0, 2), (0, 1)][ax]
+                for l in f.loops:
+                    w = ob.matrix_world @ l.vert.co
+                    l[uv].uv = (w[a] / tiled[name], w[b] / tiled[name])
             if name in keep:
                 f.material_index = first + kept.index(name)
                 continue
@@ -81,9 +95,11 @@ def atlasize(objects, cells, material_name, pad=0.04, keep=()):
         bm.to_mesh(me)
         bm.free()
         old = {s.material.name: s.material for s in ob.material_slots if s.material}
-        me.materials.clear()
+        index = [p.material_index for p in me.polygons]
+        me.materials.clear()        # сбрасывает material_index граней — возвращаем после
         if uses_atlas:
             me.materials.append(mat)
         for n in kept:
             me.materials.append(old[n])
+        me.polygons.foreach_set('material_index', index)
     return sorted(missing)
